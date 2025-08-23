@@ -13,7 +13,7 @@ export default function RootNavigator() {
 
   useEffect(() => {
     handleAuthCallback();
-  }, []);
+  }, [user]);
 
   const handleAuthCallback = async () => {
     try {
