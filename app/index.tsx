@@ -4,7 +4,6 @@ import {
   StyleSheet,
   FlatList,
   ActivityIndicator,
-  ListRenderItem,
   Pressable,
   Text,
   TextInput,
@@ -184,7 +183,13 @@ export default function Index() {
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ItemSeparatorComponent={Separator}
-        ListEmptyComponent={isLoading ? null : <EmptyState />}
+        ListEmptyComponent={
+          isLoading ? null : (
+            <View style={styles.emptyStateContainer}>
+              <EmptyState />
+            </View>
+          )
+        }
         ListFooterComponent={ListFooter}
         ListHeaderComponent={
           <View style={styles.fixedHeader}>
@@ -216,6 +221,12 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  emptyStateContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 100,
   },
   contentContainer: {
     paddingHorizontal: 16,
@@ -251,7 +262,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f1f1f1",
     padding: 6,
     borderRadius: 10,
-    marginBottom: 0, // Remove bottom margin since it's in fixed header
+    marginBottom: 0,
   },
   segment: {
     flex: 1,
@@ -275,7 +286,7 @@ const styles = StyleSheet.create({
     color: "#111",
   },
   emptyContentContainer: {
-    flexGrow: 1,
+    // flexGrow: 1,
     justifyContent: "center",
   },
   separator: {
@@ -291,8 +302,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   fixedHeader: {
-    zIndex: 1,
-    paddingTop: 20, // Adjust for status bar
+    paddingTop: 20,
     paddingBottom: 16,
     paddingHorizontal: 16,
   },
