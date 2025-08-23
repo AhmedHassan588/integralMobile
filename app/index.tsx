@@ -1,5 +1,14 @@
 import React, { useCallback, useMemo, useState, useRef } from "react";
-import { View, StyleSheet, FlatList, ActivityIndicator, ListRenderItem, Pressable, Text, TextInput } from "react-native";
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  ActivityIndicator,
+  ListRenderItem,
+  Pressable,
+  Text,
+  TextInput,
+} from "react-native";
 import PostItem from "../components/PostItem";
 import EmptyState from "../components/EmptyState";
 import { Post } from "../lib/types";
@@ -11,38 +20,51 @@ import { Ionicons } from "@expo/vector-icons";
 import { useUser } from "../hooks/useAuth";
 
 // Memoized SearchBar component to prevent re-renders
-const SearchBar = React.memo(({ searchQuery, setSearchQuery }: { searchQuery: string; setSearchQuery: (text: string) => void }) => (
-  <View style={styles.searchContainer}>
-    <View style={styles.searchInputContainer}>
-      <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Search posts... (min. 5 characters)"
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        placeholderTextColor="#999"
-        autoCorrect={false}
-        autoCapitalize="none"
-        returnKeyType="search"
-        blurOnSubmit={false}
-      />
-      {searchQuery.length > 0 && (
-        <Pressable
-          onPress={() => setSearchQuery("")}
-          style={styles.clearButton}
-          hitSlop={8}
-        >
-          <Ionicons name="close-circle" size={20} color="#666" />
-        </Pressable>
+const SearchBar = React.memo(
+  ({
+    searchQuery,
+    setSearchQuery,
+  }: {
+    searchQuery: string;
+    setSearchQuery: (text: string) => void;
+  }) => (
+    <View style={styles.searchContainer}>
+      <View style={styles.searchInputContainer}>
+        <Ionicons
+          name="search"
+          size={20}
+          color="#666"
+          style={styles.searchIcon}
+        />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search posts... (min. 5 characters)"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholderTextColor="#999"
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+          blurOnSubmit={false}
+        />
+        {searchQuery.length > 0 && (
+          <Pressable
+            onPress={() => setSearchQuery("")}
+            style={styles.clearButton}
+            hitSlop={8}
+          >
+            <Ionicons name="close-circle" size={20} color="#666" />
+          </Pressable>
+        )}
+      </View>
+      {searchQuery.length > 0 && searchQuery.length < 5 && (
+        <Text style={styles.searchHint}>
+          Type at least 5 characters to search
+        </Text>
       )}
     </View>
-    {searchQuery.length > 0 && searchQuery.length < 5 && (
-      <Text style={styles.searchHint}>
-        Type at least 5 characters to search
-      </Text>
-    )}
-  </View>
-));
+  )
+);
 
 export default function Index() {
   const queryClient = useQueryClient();
@@ -50,14 +72,25 @@ export default function Index() {
   const [filter, setFilter] = useState<"all" | "mine">("all");
   const { data: user } = useUser();
   const currentUserId = user?.id;
-  
+
   console.log("FILTER : ", filter);
-  
+
   // Debounce search query to prevent excessive API calls
   const debouncedSearchQuery = useDebounce(searchQuery, 1000);
-  
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isRefetching, isLoading } = usePosts(debouncedSearchQuery);
-  const posts = useMemo(() => (data?.pages ?? []).flatMap((p: PostsPage) => p.items), [data]);
+
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isRefetching,
+    isLoading,
+  } = usePosts(debouncedSearchQuery);
+  const posts = useMemo(
+    () => (data?.pages ?? []).flatMap((p: PostsPage) => p.items),
+    [data]
+  );
 
   const keyExtractor = useCallback((item: Post) => item.id, []);
 
@@ -71,7 +104,10 @@ export default function Index() {
       ["posts", debouncedSearchQuery],
       (existing: InfiniteData<PostsPage> | undefined) => {
         if (!existing) return existing;
-        return { pages: [existing.pages[0]], pageParams: [existing.pageParams[0]] } as InfiniteData<{
+        return {
+          pages: [existing.pages[0]],
+          pageParams: [existing.pageParams[0]],
+        } as InfiniteData<{
           items: Post[];
           nextCursor: { created_at: string; id: string } | null;
         }>;
@@ -80,7 +116,7 @@ export default function Index() {
   }, [refetch, queryClient, debouncedSearchQuery]);
 
   const filteredPosts = useMemo(() => {
-    if (filter === 'mine') {
+    if (filter === "mine") {
       return posts.filter((p) => p.author_id === currentUserId);
     }
     return posts;
@@ -102,31 +138,42 @@ export default function Index() {
 
   const Separator = useCallback(() => <View style={styles.separator} />, []);
 
-  const SegmentedControl = useCallback(() => (
-    <View style={styles.segmentContainer}>
-      <Pressable
-        onPress={() => setFilter("all")}
-        style={[styles.segment, filter === "all" && styles.segmentActive]}
-      >
-        <Text style={[styles.segmentText, filter === "all" && styles.segmentTextActive]}>All Posts</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => setFilter("mine")}
-        style={[styles.segment, filter === "mine" && styles.segmentActive]}
-      >
-        <Text style={[styles.segmentText, filter === "mine" && styles.segmentTextActive]}>My Posts</Text>
-      </Pressable>
-    </View>
-  ), [filter]);
+  const SegmentedControl = useCallback(
+    () => (
+      <View style={styles.segmentContainer}>
+        <Pressable
+          onPress={() => setFilter("all")}
+          style={[styles.segment, filter === "all" && styles.segmentActive]}
+        >
+          <Text
+            style={[
+              styles.segmentText,
+              filter === "all" && styles.segmentTextActive,
+            ]}
+          >
+            All Posts
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setFilter("mine")}
+          style={[styles.segment, filter === "mine" && styles.segmentActive]}
+        >
+          <Text
+            style={[
+              styles.segmentText,
+              filter === "mine" && styles.segmentTextActive,
+            ]}
+          >
+            My Posts
+          </Text>
+        </Pressable>
+      </View>
+    ),
+    [filter]
+  );
 
   return (
     <View style={styles.container}>
-      {/* Fixed Header - Search and Tabs */}
-      <View style={styles.fixedHeader}>
-        <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-        <SegmentedControl />
-      </View>
-      
       {/* Posts List */}
       <FlatList
         data={filteredPosts}
@@ -139,9 +186,20 @@ export default function Index() {
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={isLoading ? null : <EmptyState />}
         ListFooterComponent={ListFooter}
+        ListHeaderComponent={
+          <View style={styles.fixedHeader}>
+            <SearchBar
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+            />
+            <SegmentedControl />
+          </View>
+        }
         contentContainerStyle={[
           styles.contentContainer,
-          !isLoading && filteredPosts.length === 0 && styles.emptyContentContainer,
+          !isLoading &&
+            filteredPosts.length === 0 &&
+            styles.emptyContentContainer,
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -162,20 +220,19 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 16,
     paddingVertical: 12,
-    paddingTop: 140, // Account for fixed header height (search + tabs + padding)
   },
   searchContainer: {
     marginBottom: 16,
   },
   searchInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f8f9fa',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8f9fa",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: '#e9ecef',
+    borderColor: "#e9ecef",
   },
   searchIcon: {
     marginRight: 8,
@@ -183,15 +240,15 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#111',
+    color: "#111",
     paddingVertical: 4,
   },
   clearButton: {
     marginLeft: 8,
   },
   segmentContainer: {
-    flexDirection: 'row',
-    backgroundColor: '#f1f1f1',
+    flexDirection: "row",
+    backgroundColor: "#f1f1f1",
     padding: 6,
     borderRadius: 10,
     marginBottom: 0, // Remove bottom margin since it's in fixed header
@@ -200,22 +257,22 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 8,
     borderRadius: 8,
-    alignItems: 'center',
+    alignItems: "center",
   },
   segmentActive: {
-    backgroundColor: '#ffffff',
-    shadowColor: '#000',
+    backgroundColor: "#ffffff",
+    shadowColor: "#000",
     shadowOpacity: 0.05,
     shadowOffset: { width: 0, height: 1 },
     shadowRadius: 3,
   },
   segmentText: {
-    color: '#555',
+    color: "#555",
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   segmentTextActive: {
-    color: '#111',
+    color: "#111",
   },
   emptyContentContainer: {
     flexGrow: 1,
@@ -228,27 +285,15 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   searchHint: {
-    color: '#999',
+    color: "#999",
     fontSize: 12,
     marginTop: 4,
-    textAlign: 'center',
+    textAlign: "center",
   },
   fixedHeader: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
     zIndex: 1,
-    backgroundColor: '#fff',
     paddingTop: 20, // Adjust for status bar
     paddingBottom: 16,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
   },
 });
