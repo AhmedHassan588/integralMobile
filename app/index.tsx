@@ -119,15 +119,15 @@ export default function Index() {
     </View>
   ), [filter]);
 
-  const ListHeaderComponent = useMemo(() => (
-    <View>
-      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <SegmentedControl />
-    </View>
-  ), [searchQuery, filter]);
-
   return (
     <View style={styles.container}>
+      {/* Fixed Header - Search and Tabs */}
+      <View style={styles.fixedHeader}>
+        <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+        <SegmentedControl />
+      </View>
+      
+      {/* Posts List */}
       <FlatList
         data={filteredPosts}
         keyExtractor={keyExtractor}
@@ -136,7 +136,6 @@ export default function Index() {
         onRefresh={onRefresh}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
-        ListHeaderComponent={ListHeaderComponent}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={isLoading ? null : <EmptyState />}
         ListFooterComponent={ListFooter}
@@ -163,6 +162,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 16,
     paddingVertical: 12,
+    paddingTop: 140, // Account for fixed header height (search + tabs + padding)
   },
   searchContainer: {
     marginBottom: 16,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f1f1',
     padding: 6,
     borderRadius: 10,
-    marginBottom: 12,
+    marginBottom: 0, // Remove bottom margin since it's in fixed header
   },
   segment: {
     flex: 1,
@@ -232,5 +232,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
     textAlign: 'center',
+  },
+  fixedHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    backgroundColor: '#fff',
+    paddingTop: 20, // Adjust for status bar
+    paddingBottom: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
   },
 });
